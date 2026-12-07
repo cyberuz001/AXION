@@ -58,9 +58,10 @@ function GalleryPanel({ panel, rail }: { panel: (typeof panels)[number]; rail: R
     offset: ["start end", "center center"],
   });
   const imageReveal = useTransform(scrollXProgress, [0, 1], ["inset(7% 25% 7% 25%)", "inset(0% 0% 0% 0%)"]);
+  const imageScale = useTransform(scrollXProgress, [0, 1], [1.18, 1]);
 
   return <Link href={panel.href} className="gallery-panel" ref={card}>
-    <motion.div className="gallery-image" style={reducedMotion ? undefined : { clipPath: imageReveal }}>
+    <motion.div className="gallery-image" style={reducedMotion ? undefined : { clipPath: imageReveal, scale: imageScale }}>
       <Image src={panel.poster} alt="" fill sizes="(max-width: 720px) 100vw, 90vw" unoptimized />
     </motion.div>
     <div className="gallery-panel-copy">

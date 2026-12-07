@@ -55,6 +55,9 @@ Qiymatlarni kiritgach, Vercel’da qayta deploy qiling. Umumiy rejimda turnirlar
 
 - [React Bits](https://reactbits.dev/) manbasidan Blur Text, Dot Grid, Scroll Reveal, Fade Content, Glare Hover va Star Border ishlatilgan. Litsenziya komponentlar papkasida.
 - CS2’ning ikkala klipi loyiha egasi taqdim etgan Google Flow videolaridan olingan. VALORANT klipi AXION uchun tayyorlangan.
+- Katta ekranda sahifa [Lenis](https://lenis.darkroom.engineering/) bilan silliq scroll qilinadi. Lenis GSAP ScrollTrigger va Motion bilan bitta kadrda ishlaydi. Sahifa ichidagi `#` havolalar kerakli bo‘limga silliq olib boradi.
+- Header pastga scroll qilinganda yashirinadi, yuqoriga scroll qilinganda shaffof fon bilan qaytadi. Sahifa tepasidagi ingichka chiziq scroll qancha o‘tganini ko‘rsatadi.
+- Holat o‘zgarishlari animatsiyali. Filtr tanlanganda belgi tanlangan tugma ostiga siljiydi va kartalar yangi joyiga o‘tadi. Dialog sahifalari balandligini o‘zgartirib almashadi va yopilishda yo‘qolish animatsiyasi bor. Xabarlar paydo bo‘ladi, xatoda qisqa silkinadi. Yorug‘/qorong‘i rejim tugmadan doira bo‘lib tarqaladi, til almashganda sahifa ohista almashadi.
 - Scroll videoning kadri va sahnadagi o‘rnini boshqaradi. Mobil qurilmalarda turnir nomlari, Toshkent vaqti va jamoalari ko‘rsatiladigan ixcham jadval ochiladi. Kamaytirilgan harakat tanlanganda video va scroll effektlari statik ko‘rinishga o‘tadi.
 - AXION — mustaqil hamjamiyat loyihasi.
 
