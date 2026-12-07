@@ -4,6 +4,7 @@ import { Footer, Header } from "@/components/shell";
 import { LocaleProvider, SkipLink } from "@/components/locale";
 import { Tournaments } from "@/components/tournaments";
 import { ViewportExperience } from "@/components/viewport-experience";
+import { ScrollProgress, SmoothScroll } from "@/components/smooth-scroll";
 import { themeScript } from "@/lib/theme-preference";
 import "./globals.css";
 
@@ -16,13 +17,14 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="uz" suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-    <body><LocaleProvider>
+    <body><LocaleProvider><SmoothScroll>
       <ViewportExperience schedule={<main><Tournaments initial={[]} view="schedule" /></main>}>
         <SkipLink />
+        <ScrollProgress />
         <Header />
         <main id="main">{children}</main>
         <Footer />
       </ViewportExperience>
-    </LocaleProvider></body>
+    </SmoothScroll></LocaleProvider></body>
   </html>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useEffect, useSyncExternalStore } from "react";
+import { transitionState } from "@/lib/view-transition";
 
 const english: Record<string, string> = {
   "Asosiy kontentga o‘tish": "Skip to content",
@@ -166,9 +167,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 }
 
 export function changeLocale(locale: Locale) {
-  fallback = locale;
-  try { localStorage.setItem(languageKey, locale); } catch { /* Keep the in-memory preference. */ }
-  window.dispatchEvent(new Event(change));
+  if (locale === snapshot()) return;
+  transitionState("locale", () => {
+    fallback = locale;
+    try { localStorage.setItem(languageKey, locale); } catch { /* Keep the in-memory preference. */ }
+    window.dispatchEvent(new Event(change));
+  });
 }
 
 export function useLocale() {
