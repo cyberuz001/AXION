@@ -73,7 +73,7 @@ export function prizeLabel(prize: number, locale: "uz" | "en" = "uz") {
 export class TournamentError extends Error {}
 
 function teamNameKey(name: string) {
-  return name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+  return name.normalize("NFKC").replace(/[‘’ʻʼ]/g, "'").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 function normalizeTeam({ name, captain }: TeamFields): TeamFields {
