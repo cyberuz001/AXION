@@ -11,20 +11,20 @@ function openTournament() {
 
 test("T01: a new team is registered exactly once", () => {
   const before = openTournament();
-  const join = readCommand({ kind: "join", id: "cup", name: "  Nova   Five ", captain: "Demo Captain" });
+  const join = readCommand({ kind: "join", id: "cup", name: "  O‘yin   Five ", captain: "Demo Captain" });
   const after = applyCommand(before, join, "team-nova");
 
-  assert.deepEqual(after[0].teams, [{ id: "team-nova", name: "Nova Five", captain: "Demo Captain" }]);
+  assert.deepEqual(after[0].teams, [{ id: "team-nova", name: "O‘yin Five", captain: "Demo Captain" }]);
   assert.deepEqual(before[0].teams, []);
 });
 
 test("T02: a duplicate team is rejected without changing the roster", () => {
-  const join = readCommand({ kind: "join", id: "cup", name: "Nova Five", captain: "Demo Captain" });
+  const join = readCommand({ kind: "join", id: "cup", name: "O‘yin Five", captain: "Demo Captain" });
   const registered = applyCommand(openTournament(), join, "team-nova");
   const snapshot = structuredClone(registered);
 
   assert.throws(
-    () => applyCommand(registered, { ...join, name: "  ＮＯＶＡ   FIVE  " }, "team-duplicate"),
+    () => applyCommand(registered, { ...join, name: "  Ｏ'ＹＩＮ   FIVE  " }, "team-duplicate"),
     (error) => error instanceof TournamentError && error.message === "Bu jamoa allaqachon ro‘yxatdan o‘tgan.",
   );
   assert.deepEqual(registered, snapshot);
