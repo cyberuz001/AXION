@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AXION | UI/UX prototipi</title>
+<style>
+:root{color-scheme:light;--paper:#f3f2ed;--ink:#151915;--muted:#515b50;--border:#b7bdb1;--accent:#d4f465;--dark:#101510}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.45 system-ui,sans-serif}header{background:var(--dark);color:#fff}header div{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:15px 26px;gap:15px}strong.logo{font-size:29px;font-weight:900;letter-spacing:-.08em}small{font-weight:650;color:#cfd5c8}main{margin:auto;max-width:1000px;padding:clamp(22px,5vw,65px) 26px;min-height:80vh}h1{font-size:clamp(36px,7vw,79px);line-height:1;letter-spacing:-.075em;margin:10px 0 22px}h2{font-size:25px;margin:0 0 12px}p{margin:0 0 16px}button{min-height:44px;font:700 16px system-ui;border:1px solid #263025;background:var(--accent);color:var(--dark);padding:9px 14px;cursor:pointer}button.secondary{background:transparent}button:focus-visible,input:focus-visible{outline:3px solid #4f6121;outline-offset:3px}button[disabled]{opacity:.5;cursor:default}.rule{border-block:1px solid var(--border);padding:15px 0;margin:24px 0}.split{display:grid;grid-template-columns:1.08fr .92fr;gap:35px;align-items:start}.eyebrow{letter-spacing:.095em;font-size:12px;text-transform:uppercase;font-weight:800;color:var(--muted)}.card{border:1px solid var(--border);padding:23px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:19px}form{display:grid;gap:15px}label{display:grid;gap:5px;font-weight:750}input{width:100%;border:1px solid #8d968a;background:#fff;min-height:43px;font:inherit;padding:8px 11px}ul{padding-left:20px;margin-top:0}li+li{margin-top:4px}.notice{margin:13px 0 0;border-left:4px solid #537a16;padding:8px 11px;background:#e6edd7;color:#233212}.notice.bad{border-color:#912e30;background:#f7e6df;color:#721c24}.notice:empty{display:none}.scores{margin:12px 0;padding:0;list-style:none}.scores li{padding:12px 0;border-bottom:1px solid var(--border)}[hidden]{display:none!important}@media(max-width:660px){.split{grid-template-columns:1fr;gap:20px}}
+</style></head><body>
+<header><div><strong class="logo">AXION</strong><small>DIK1305 · AXION-demo-v1.1</small></div></header>
+<main>
+<section id="catalog"><p class="eyebrow">Counter-Strike 2</p><h1>Turnirni tanlang.</h1><p>Jamoangiz bilan ro‘yxatdan o‘ting. Tashkilotchi turnir to‘rini boshqaradi.</p><article class="card"><h2>AXION Demo Cup</h2><p>12-dekabr, 18:00 · Toshkent · 4 jamoa</p><p id="catalog-count"></p><button id="details">Turnirni ochish</button></article><div class="actions"><button id="admin" class="secondary">Tashkilotchi namoyishi</button><button id="reset" class="secondary">Demoni boshidan boshlash</button></div></section>
+<section id="tournament" hidden><p class="eyebrow">Turnir tafsilotlari</p><h1>AXION Demo Cup</h1><div class="split"><div><p class="rule" id="t-status"></p><h2>Ro‘yxatdagi jamoalar</h2><ul id="teams"></ul><button class="secondary back">Turnirlarga qaytish</button></div><article class="card"><h2>Jamoani ro‘yxatdan o‘tkazish</h2><form id="join" autocomplete="off"><label>Jamoa nomi<input id="team-name" required minlength="2" maxlength="32"></label><label>Sardor nomi<input id="captain" required minlength="2" maxlength="32"></label><button type="submit">Jamoani yuborish</button></form><p class="notice" id="join-notice" role="status" aria-live="polite"></p></article></div></section>
+<section id="organizer" hidden><p class="eyebrow">Tashkilotchi namoyishi</p><h1>Turnir to‘ri.</h1><div class="split"><div><p>AXION Demo Cup · bitta mag‘lubiyat bilan chiqib ketish</p><ul id="matches" class="scores"></ul><p id="admin-notice" class="notice" role="status" aria-live="polite"></p></div><article class="card"><h2>Turnir amallari</h2><p>Kamida ikki jamoa bilan to‘r ochiladi. Namoyishda tayyor hisob kiritiladi.</p><div class="actions"><button id="start">Turnirni boshlash</button><button id="score">Navbatdagi hisobni kiritish</button><button class="secondary back">Turnirlarga qaytish</button></div></article></div></section>
+</main>
+<script>
+const domain = (() => { const exports = {}; "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.TournamentError = exports.capacities = exports.statusNames = exports.games = void 0;
+exports.dateLabel = dateLabel;
+exports.startLabel = startLabel;
+exports.prizeLabel = prizeLabel;
+exports.canRemoveTeam = canRemoveTeam;
+exports.applyCommand = applyCommand;
+exports.publicTournaments = publicTournaments;
+exports.demoTournaments = demoTournaments;
+exports.readCommand = readCommand;
+exports.games = { cs2: "Counter-Strike 2", valorant: "VALORANT" };
+exports.statusNames = { open: "Qabul ochiq", live: "Jonli", completed: "Yakunlangan" };
+exports.capacities = [4, 8, 16, 32];
+const months = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const tashkentDate = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "numeric", year: "numeric", timeZone: "Asia/Tashkent",
+});
+const tashkentTime = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Tashkent",
+});
+function dateLabel(date, locale = "uz") {
+    const [day, month, year] = tashkentDate.format(new Date(date)).split("/");
+    if (locale === "en")
+        return `${Number(day)} ${monthsEn[Number(month) - 1]} ${year}`;
+    return `${Number(day)}-${months[Number(month) - 1]}, ${year}`;
+}
+function startLabel(date, locale = "uz") {
+    return `${dateLabel(date, locale)} · ${tashkentTime.format(new Date(date))} (UTC+5)`;
+}
+function prizeLabel(prize, locale = "uz") {
+    if (locale === "en")
+        return prize > 0 ? `${prize.toLocaleString("en-US")} UZS` : "No prize";
+    return prize > 0 ? String(prize).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + " so‘m" : "Mukofotsiz";
+}
+class TournamentError extends Error {
+}
+exports.TournamentError = TournamentError;
+function teamNameKey(name) {
+    return name.normalize("NFKC").replace(/[‘’ʻʼ]/g, "'").trim().replace(/\s+/g, " ").toLowerCase();
+}
+function normalizeTeam({ name, captain }) {
+    return { name: name.trim().replace(/\s+/g, " "), captain: captain.trim().replace(/\s+/g, " ") };
+}
+function hasTeamName(teams, name, exceptId) {
+    const key = teamNameKey(name);
+    return teams.some((team) => team.id !== exceptId && teamNameKey(team.name) === key);
+}
+function canRemoveTeam(tournament) {
+    return tournament.status === "open" && tournament.matches.length === 0;
+}
+function normalizeFields({ title, game, date, slots, prize }) {
+    const name = title.trim();
+    const start = new Date(date);
+    if (name.length < 3 || name.length > 64 || !Object.hasOwn(exports.games, game) ||
+        !Number.isFinite(start.getTime()) || !exports.capacities.includes(slots) ||
+        !Number.isInteger(prize) || prize < 0 || prize > 1_000_000_000) {
+        throw new TournamentError("Turnir ma’lumotlarini tekshiring.");
+    }
+    return { title: name, game, date: start.toISOString(), slots, prize };
+}
+function applyCommand(items, command, id) {
+    if (command.kind === "create") {
+        const fields = normalizeFields(command);
+        if (items.length >= 100)
+            throw new TournamentError("Turnirlar soni chegaraga yetdi.");
+        return [{ id, ...fields, status: "open", teams: [], matches: [] }, ...items];
+    }
+    const current = items.find((tournament) => tournament.id === command.id);
+    if (!current)
+        throw new TournamentError("Turnir topilmadi.");
+    if (command.kind === "delete") {
+        if (command.title !== current.title)
+            throw new TournamentError("Turnir nomi o‘zgargan. Oynani qayta oching.");
+        return items.filter((tournament) => tournament.id !== current.id);
+    }
+    const changed = { ...current };
+    if (command.kind === "edit") {
+        const fields = normalizeFields(command);
+        if (fields.game !== current.game && (current.teams.length || current.status !== "open")) {
+            throw new TournamentError("Jamoalar ro‘yxatdan o‘tgach o‘yinni o‘zgartirib bo‘lmaydi.");
+        }
+        if (fields.slots < current.teams.length || (current.status !== "open" && fields.slots !== current.slots)) {
+            throw new TournamentError("Jamoalar soniga va turnir holatiga mos joy tanlang.");
+        }
+        Object.assign(changed, fields);
+    }
+    if (command.kind === "join") {
+        if (changed.status !== "open")
+            throw new TournamentError("Ro‘yxatdan o‘tish yopilgan.");
+        const { name, captain } = normalizeTeam(command);
+        if (name.length < 2 || name.length > 32 || captain.length < 2 || captain.length > 32) {
+            throw new TournamentError("Jamoa va sardor nomi 2–32 belgidan iborat bo‘lsin.");
+        }
+        if (hasTeamName(changed.teams, name)) {
+            throw new TournamentError("Bu jamoa allaqachon ro‘yxatdan o‘tgan.");
+        }
+        if (changed.teams.length >= changed.slots)
+            throw new TournamentError("Bo‘sh joy qolmagan.");
+        changed.teams = [...changed.teams, { id, name, captain }];
+    }
+    if (command.kind === "edit-team" || command.kind === "delete-team") {
+        const team = current.teams.find((entry) => entry.id === command.teamId);
+        if (!team)
+            throw new TournamentError("Jamoa topilmadi. Sahifani yangilang.");
+        if (team.name !== command.previousName || (team.captain ?? "") !== command.previousCaptain) {
+            throw new TournamentError("Jamoa ma’lumotlari o‘zgargan. Sahifani yangilang.");
+        }
+        if (command.kind === "delete-team") {
+            if (!canRemoveTeam(current))
+                throw new TournamentError("Turnir boshlangach jamoani o‘chirib bo‘lmaydi.");
+            changed.teams = current.teams.filter((entry) => entry.id !== team.id);
+        }
+        else {
+            const { name, captain } = normalizeTeam(command);
+            if (name.length < 2 || name.length > 32 || (captain && (captain.length < 2 || captain.length > 32))) {
+                throw new TournamentError("Jamoa nomi 2–32 belgidan iborat bo‘lsin. Sardor nomi kiritilsa, u ham 2–32 belgi bo‘lsin.");
+            }
+            if (hasTeamName(current.teams, name, team.id))
+                throw new TournamentError("Bu nom boshqa jamoaga tegishli.");
+            changed.teams = current.teams.map((entry) => entry.id === team.id ? { ...entry, name, captain: captain || undefined } : entry);
+        }
+    }
+    if (command.kind === "start") {
+        if (changed.status !== "open" || changed.teams.length < 2) {
+            throw new TournamentError("Turnirni boshlash uchun kamida ikki jamoa kerak.");
+        }
+        changed.matches = createBracket(changed.teams);
+        changed.status = "live";
+    }
+    if (command.kind === "score") {
+        const match = changed.matches.find((entry) => entry.id === command.match);
+        if (changed.status !== "live" || !match?.a || !match.b || match.winner) {
+            throw new TournamentError("Bu uchrashuv natijasini hozir kiritib bo‘lmaydi.");
+        }
+        if (![command.a, command.b].every((score) => Number.isInteger(score) && score >= 0 && score <= 99) || command.a === command.b) {
+            throw new TournamentError("0–99 oralig‘ida turli hisoblar kiriting.");
+        }
+        const winner = command.a > command.b ? match.a : match.b;
+        const nextId = matchId(match.round + 1, Math.floor(match.slot / 2));
+        changed.matches = changed.matches.map((entry) => {
+            if (entry.id === match.id)
+                return { ...entry, winner, score: [command.a, command.b] };
+            if (entry.id === nextId)
+                return match.slot % 2 === 0 ? { ...entry, a: winner } : { ...entry, b: winner };
+            return entry;
+        });
+        if (!changed.matches.some((entry) => entry.id === nextId))
+            changed.status = "completed";
+    }
+    return items.map((tournament) => tournament.id === current.id ? changed : tournament);
+}
+function matchId(round, slot) {
+    return `r${round + 1}-m${slot + 1}`;
+}
+function createBracket(teams) {
+    const rounds = Math.ceil(Math.log2(teams.length));
+    const firstRound = 2 ** (rounds - 1);
+    const matches = [];
+    for (let round = 0; round < rounds; round++) {
+        for (let slot = 0; slot < firstRound / 2 ** round; slot++) {
+            const a = round === 0 ? teams[slot]?.id ?? null : null;
+            const b = round === 0 ? teams[firstRound * 2 - 1 - slot]?.id ?? null : null;
+            matches.push({ id: matchId(round, slot), round, slot, a, b, winner: a && !b ? a : null, score: null });
+        }
+    }
+    for (const match of matches) {
+        if (!match.winner)
+            continue;
+        const next = matches.find((entry) => entry.id === matchId(1, Math.floor(match.slot / 2)));
+        if (next) {
+            if (match.slot % 2 === 0)
+                next.a = match.winner;
+            else
+                next.b = match.winner;
+        }
+    }
+    return matches;
+}
+function publicTournaments(items) {
+    return items.map((item) => ({ ...item, teams: item.teams.map(({ id, name }) => ({ id, name })) }));
+}
+function seedTeams(names) {
+    return names.map((name, index) => ({ id: `team-${index + 1}`, name }));
+}
+function demoTournaments() {
+    const liveTeams = seedTeams(["Nexus", "Qalqon", "Phantom", "Pulse"]);
+    const pastTeams = seedTeams(["Sabre", "Volt", "Orbit", "Ronin"]);
+    const sample = [
+        { id: "axion-major", title: "AXION Major", game: "cs2", status: "open", date: "2026-12-12T13:00:00.000Z",
+            slots: 16, prize: 12_000_000, teams: seedTeams(["UzCore", "Redline", "Mirage Five", "Vortex", "Nomads", "Nova", "Spectre", "Recoil"]), matches: [] },
+        { id: "protocol-open", title: "Protocol Open", game: "valorant", status: "open", date: "2026-12-19T13:00:00.000Z",
+            slots: 16, prize: 8_000_000, teams: seedTeams(["Sentinel", "Talon", "Zero Trace", "Skyline", "Overtime"]), matches: [] },
+        { id: "midnight-cup", title: "Midnight Cup", game: "cs2", status: "live", date: "2026-11-21T13:00:00.000Z",
+            slots: 8, prize: 3_000_000, teams: liveTeams, matches: createBracket(liveTeams) },
+        { id: "aftershock", title: "Aftershock", game: "valorant", status: "live", date: "2026-11-07T13:00:00.000Z",
+            slots: 4, prize: 2_000_000, teams: pastTeams, matches: createBracket(pastTeams) },
+    ];
+    return [["r1-m1", 13, 7], ["r1-m2", 11, 13], ["r2-m1", 13, 9]].reduce((items, [match, a, b]) => applyCommand(items, { kind: "score", id: "aftershock", match: String(match), a: Number(a), b: Number(b) }, ""), sample);
+}
+function readCommand(input) {
+    if (!input || typeof input !== "object" || !("kind" in input))
+        throw new TournamentError("So‘rov noto‘g‘ri.");
+    const data = input;
+    if ((data.kind === "create" || data.kind === "edit") && typeof data.title === "string" &&
+        (data.game === "cs2" || data.game === "valorant") &&
+        typeof data.date === "string" && typeof data.slots === "number" && typeof data.prize === "number") {
+        const fields = { title: data.title, game: data.game, date: data.date, slots: data.slots, prize: data.prize };
+        if (data.kind === "create")
+            return { kind: "create", ...fields };
+        if (typeof data.id === "string")
+            return { kind: "edit", id: data.id, ...fields };
+    }
+    if (typeof data.id === "string") {
+        if (data.kind === "delete" && typeof data.title === "string")
+            return { kind: "delete", id: data.id, title: data.title };
+        if (data.kind === "join" && typeof data.name === "string" && typeof data.captain === "string") {
+            return { kind: data.kind, id: data.id, name: data.name, captain: data.captain };
+        }
+        if (typeof data.teamId === "string" && typeof data.previousName === "string" && typeof data.previousCaptain === "string") {
+            const team = { id: data.id, teamId: data.teamId, previousName: data.previousName, previousCaptain: data.previousCaptain };
+            if (data.kind === "delete-team")
+                return { kind: data.kind, ...team };
+            if (data.kind === "edit-team" && typeof data.name === "string" && typeof data.captain === "string") {
+                return { kind: data.kind, ...team, name: data.name, captain: data.captain };
+            }
+        }
+        if (data.kind === "start")
+            return { kind: data.kind, id: data.id };
+        if (data.kind === "score" && typeof data.match === "string" && typeof data.a === "number" && typeof data.b === "number") {
+            return { kind: data.kind, id: data.id, match: data.match, a: data.a, b: data.b };
+        }
+    }
+    throw new TournamentError("So‘rov noto‘g‘ri.");
+}
+ return exports; })();
+const id = "demo";
+const storageKey = "axion-submission-prototype-v1";
+const q = id => document.getElementById(id);
+const create = {kind:"create",title:"AXION Demo Cup",game:"cs2",date:"2026-12-12T13:00:00Z",slots:4,prize:0};
+let state = initial();
+try { const saved = JSON.parse(localStorage.getItem(storageKey)); if (Array.isArray(saved) && saved[0]?.id === id) state = saved; } catch {}
+function initial(){
+  let seeded = domain.applyCommand([],create,id);
+  for (const [i,name] of ["Pulse","Nexus","Qalqon"].entries()) seeded = domain.applyCommand(seeded,{kind:"join",id,name,captain:"Demo Captain"},"seed-"+i);
+  return seeded;
+}
+function update(command){
+  state = domain.applyCommand(state,command,"team-"+Date.now());
+  try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}
+  render();
+}
+function say(node, text, bad=false){ const message=q(node); message.textContent=text;message.classList.toggle("bad",bad);message.setAttribute("role",bad?"alert":"status"); }
+function show(target){
+  for(const page of ["catalog","tournament","organizer"])q(page).hidden=page!==target;
+  const heading=q(target).querySelector("h1");heading.tabIndex=-1;heading.focus();
+}
+function list(target,rows){
+  q(target).replaceChildren(...rows.map(text=>{const li=document.createElement("li");li.textContent=text;return li;}));
+}
+function render(){
+  const cup=state[0];
+  const title=key=>cup.teams.find(team=>team.id===key)?.name??"Kutilmoqda";
+  q("catalog-count").textContent=cup.teams.length+" / "+cup.slots+" jamoa · "+domain.statusNames[cup.status];
+  q("t-status").textContent=domain.statusNames[cup.status]+" · 12-dekabr, 18:00 · Toshkent";
+  list("teams",cup.teams.map(team=>team.name));
+  q("join").querySelector("button").disabled=cup.status!=="open";
+  q("start").disabled=cup.status!=="open"||cup.teams.length<2;
+  q("score").disabled=cup.status!=="live";
+  list("matches",cup.matches.length?cup.matches.map(m=>(m.round?"Final":"1-raund")+(m.round?"":" · "+(m.slot+1))+" · "+title(m.a)+" — "+title(m.b)+(m.score?" · "+m.score.join(": "):"")):["Turnir to‘ri hali ochilmagan."]);
+}
+q("details").onclick=()=>show("tournament");
+q("admin").onclick=()=>show("organizer");
+for(const button of document.querySelectorAll(".back"))button.onclick=()=>show("catalog");
+q("reset").onclick=()=>{state=initial();try{localStorage.removeItem(storageKey)}catch{}q("join").reset();say("join-notice","");say("admin-notice","");render();};
+q("join").onsubmit=event=>{
+  event.preventDefault();
+  try{update({kind:"join",id,name:q("team-name").value,captain:q("captain").value});say("join-notice","Jamoa ro‘yxatdan o‘tdi.");}
+  catch(error){say("join-notice",error.message + " Jamoa nomini tuzatib qayta yuboring.",true);}
+};
+q("start").onclick=()=>{try{update({kind:"start",id});say("admin-notice","Turnir to‘ri yaratildi.");}catch(error){say("admin-notice",error.message,true);}};
+q("score").onclick=()=>{
+  const match=state[0].matches.find(m=>m.a&&m.b&&!m.winner);
+  if(!match)return;
+  try{update({kind:"score",id,match:match.id,a:13,b:8});say("admin-notice",state[0].status==="completed"?"Turnir yakunlandi.":"Natija saqlandi. G‘olib keyingi raundga o‘tdi.");}
+  catch(error){say("admin-notice",error.message,true);}
+};
+render();
+</script></body></html>

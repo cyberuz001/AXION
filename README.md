@@ -6,6 +6,12 @@ AXION — Counter-Strike 2 va VALORANT turnirlarini boshqarish uchun Next.js pla
 
 Interfeys React va Next.js App Router’da ishlaydi. Next.js Route Handler’lari jamoa va turnir amallarini bajaradi. Umumiy rejimda turnirlar Vercel Blob’da saqlanadi.
 
+## DIK1305 loyihasi
+
+Loyiha kodi **AXION**. Turnir vaqti, jamoalar tarkibi va natijalar turli joylarda yuritilsa, ishtirokchilar ularni izlashga majbur bo‘ladi. AXION shu ma’lumotlarni bitta turnir sahifasida birlashtiradi.
+
+[Arxitektura diagrammasi va ekran sxemalari](docs/architecture.md) · [Interaktiv prototip](https://axion-ecru.vercel.app/dik1305/prototip.html) · [Yakuniy demo](https://axion-ecru.vercel.app/dik1305/demo.html)
+
 ## Mahalliy ishga tushirish
 
 Node.js 22 yoki yangiroq versiyasi kerak.
